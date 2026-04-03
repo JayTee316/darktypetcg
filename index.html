@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Type TCG — The Complete Collector's Guide</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ── HOME HERO ── */
+  .home-hero {
+    position: relative; overflow: hidden;
+    padding: 100px 40px 80px; border-bottom: 1px solid var(--border);
+    min-height: 580px; display: flex; align-items: center;
+  }
+  .home-hero::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 80% at 75% 50%, rgba(120,64,204,0.28) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(94,200,188,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse 30% 40% at 10% 20%, rgba(180,142,240,0.1) 0%, transparent 50%);
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.025;
+    background-image: linear-gradient(var(--border3) 1px, transparent 1px), linear-gradient(90deg, var(--border3) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .home-hero-inner { max-width: 1300px; margin: 0 auto; width: 100%; position: relative; }
+  .hero-kicker {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .hero-kicker::before { content: ''; width: 28px; height: 1px; background: var(--accent); display: inline-block; }
+  .home-hero h1 {
+    font-family: var(--serif); font-size: clamp(56px, 9vw, 110px);
+    line-height: 0.92; letter-spacing: -0.025em; margin-bottom: 24px;
+    max-width: 800px;
+  }
+  .home-hero h1 em { font-style: italic; color: var(--accent); }
+  .home-hero h1 span { display: block; font-size: 0.6em; color: var(--muted); font-style: normal; }
+  .hero-sub {
+    font-size: 17px; color: var(--muted); max-width: 520px;
+    margin-bottom: 36px; font-weight: 300; line-height: 1.7;
+  }
+  .hero-cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 60px; }
+  .hero-btn-primary {
+    background: var(--accent2); color: #fff; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 12px 24px;
+    border-radius: 8px; text-decoration: none; transition: background 0.2s;
+  }
+  .hero-btn-primary:hover { background: #9050e0; }
+  .hero-btn-secondary {
+    background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 12px 24px;
+    border-radius: 8px; text-decoration: none; border: 1px solid var(--border2);
+    transition: border-color 0.2s;
+  }
+  .hero-btn-secondary:hover { border-color: var(--border3); }
+  .hero-mega-stats { display: flex; gap: 48px; flex-wrap: wrap; }
+  .hms-val { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--text); }
+  .hms-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 4px; }
+  .hero-type-badge {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(120,64,204,0.25) 0%, transparent 70%);
+    border: 1px solid rgba(180,142,240,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 100px; opacity: 0.35;
+    user-select: none; pointer-events: none;
+  }
+
+  /* ── TYPE INFO STRIP ── */
+  .type-strip { background: var(--surface); border-bottom: 1px solid var(--border); padding: 24px 40px; }
+  .type-strip-inner { max-width: 1300px; margin: 0 auto; display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .type-fact { flex: 1; min-width: 180px; }
+  .type-fact-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted2); margin-bottom: 6px; }
+  .type-fact-val { font-size: 14px; color: var(--text); line-height: 1.5; }
+  .type-chip {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.06em; margin: 2px 3px 2px 0;
+  }
+  .chip-weak { background: rgba(232,112,112,0.15); color: #e87070; }
+  .chip-resist { background: rgba(94,200,188,0.15); color: #5ec8bc; }
+  .chip-immune { background: rgba(180,142,240,0.15); color: #b48ef0; }
+
+  /* ── MAIN ── */
+  main { max-width: 1300px; margin: 0 auto; padding: 52px 40px 80px; }
+
+  /* ── SECTION HEADING ── */
+  .sh { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; }
+  .sh h2 { font-family: var(--serif); font-size: 32px; }
+  .sh-sub { font-size: 14px; color: var(--muted); font-weight: 300; }
+
+  /* ── GEN SECTION ── */
+  .gen-section { margin-bottom: 60px; }
+  .gen-label {
+    font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--muted2); margin-bottom: 18px; display: flex; align-items: center; gap: 12px;
+  }
+  .gen-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── POKEMON GRID ── */
+  .poke-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+  /* ── POKEMON CARD ── */
+  .poke-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; text-decoration: none;
+    display: flex; flex-direction: column; cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.3s ease both;
+    position: relative;
+  }
+  .poke-card:hover { transform: translateY(-3px); border-color: var(--border2); box-shadow: 0 10px 36px rgba(0,0,0,0.5); }
+  .poke-card-img {
+    background: var(--surface2); aspect-ratio: 1; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    position: relative;
+  }
+  .poke-card-img img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.3s; image-rendering: -webkit-optimize-contrast; }
+  .poke-card:hover .poke-card-img img { transform: scale(1.08); }
+  .poke-card-img .img-num { position: absolute; bottom: 8px; right: 10px; font-size: 10px; font-weight: 700; color: var(--muted2); letter-spacing: 0.05em; }
+  .poke-card-img .img-fallback { font-size: 52px; opacity: 0.1; font-family: var(--serif); }
+  .poke-card-body { padding: 14px; }
+  .poke-card-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .poke-card-types { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+  .type-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .tt-dark    { background: rgba(120,64,204,0.2); color: #b48ef0; }
+  .tt-fire    { background: rgba(232,100,60,0.2);  color: #e8764a; }
+  .tt-water   { background: rgba(60,140,220,0.2);  color: #5ab0e8; }
+  .tt-flying  { background: rgba(140,160,220,0.2); color: #aabce8; }
+  .tt-ghost   { background: rgba(100,80,180,0.2);  color: #9070d4; }
+  .tt-ice     { background: rgba(100,200,220,0.2); color: #78d4e0; }
+  .tt-rock    { background: rgba(160,140,80,0.2);  color: #c8b870; }
+  .tt-ground  { background: rgba(180,140,60,0.2);  color: #d4b060; }
+  .tt-grass   { background: rgba(80,180,80,0.2);   color: #70c870; }
+  .tt-poison  { background: rgba(160,60,200,0.2);  color: #cc78dc; }
+  .tt-steel   { background: rgba(160,180,200,0.2); color: #a8bcd4; }
+  .tt-fighting{ background: rgba(200,80,60,0.2);   color: #e0786a; }
+  .tt-psychic { background: rgba(220,80,140,0.2);  color: #e070a8; }
+  .tt-dragon  { background: rgba(80,80,220,0.2);   color: #7878e0; }
+  .tt-fairy   { background: rgba(220,140,200,0.2); color: #e0a0cc; }
+  .tt-electric{ background: rgba(220,200,60,0.2);  color: #d8c860; }
+  .tt-bug     { background: rgba(140,180,60,0.2);  color: #a8c860; }
+  .tt-normal  { background: rgba(160,160,140,0.2); color: #a8a898; }
+  .poke-card-desc { font-size: 11px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .poke-card-footer {
+    border-top: 1px solid var(--border); padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: auto;
+  }
+  .poke-card-dex { font-size: 10px; color: var(--muted2); font-weight: 700; letter-spacing: 0.07em; }
+  .poke-card-arrow { font-size: 13px; color: var(--accent); transition: transform 0.2s; }
+  .poke-card:hover .poke-card-arrow { transform: translateX(3px); }
+
+  /* ── FILTER BAR ── */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px; align-items: center; }
+  .filter-btn {
+    font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 20px;
+    border: 1px solid var(--border2); background: transparent; color: var(--muted);
+    cursor: pointer; transition: all 0.15s; font-family: var(--sans); white-space: nowrap;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--border3); }
+  .filter-btn.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .filter-count { font-size: 12px; color: var(--muted); margin-left: 4px; }
+
+  /* ── FEATURED SECTION ── */
+  .featured-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 60px; }
+  .featured-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px; text-decoration: none;
+    display: flex; gap: 20px; align-items: center;
+    transition: transform 0.2s, border-color 0.2s;
+    animation: fadeUp 0.35s ease both;
+  }
+  .featured-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+  .featured-card.gold-border { border-color: rgba(230,196,110,0.3); }
+  .featured-img { width: 80px; flex-shrink: 0; }
+  .featured-img img { width: 100%; }
+  .featured-img .f-placeholder { width: 80px; height: 80px; background: var(--surface2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 32px; opacity: 0.1; font-family: var(--serif); }
+  .featured-name { font-family: var(--serif); font-size: 20px; margin-bottom: 4px; }
+  .featured-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 6px; }
+  .featured-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  @media (max-width: 700px) {
+    .home-hero { padding: 60px 20px 50px; min-height: auto; }
+    main { padding: 32px 20px 60px; }
+    .type-strip { padding: 20px; }
+    .hero-type-badge { display: none; }
+    .featured-grid { grid-template-columns: 1fr; }
+    .hero-mega-stats { gap: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav" id="site-nav">
+  <div class="site-nav-inner">
+    <a class="nav-logo" href="index.html">
+      <span class="nav-logo-dot"></span>
+      Dark Type TCG
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a class="nav-link active" href="index.html">Home</a>
+      <a class="nav-link" href="#pokemon-section">Pokédex</a>
+    </div>
+    <div class="nav-search">
+      <input type="text" id="nav-search-input" placeholder="Search Pokémon…" oninput="handleSearch(this.value)">
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="home-hero">
+  <div class="hero-grid-bg"></div>
+  <div class="home-hero-inner">
+    <div class="hero-kicker">Pokémon TCG · Collector's Resource</div>
+    <h1>
+      <em>Dark Type</em>
+      <span>TCG Collection Guide</span>
+    </h1>
+    <p class="hero-sub">Every English-language card for every Darkness-type Pokémon. Live images, current market prices, PSA population links, and direct buy links — all in one place.</p>
+    <div class="hero-cta-row">
+      <a class="hero-btn-primary" href="#pokemon-section">Browse Pokémon →</a>
+      <a class="hero-btn-secondary" href="pokemon/absol.html">Start with Absol</a>
+    </div>
+    <div class="hero-mega-stats">
+      <div><div class="hms-val" id="stat-pokemon">62</div><div class="hms-label">Dark Pokémon</div></div>
+      <div><div class="hms-val">2003</div><div class="hms-label">First TCG Card</div></div>
+      <div><div class="hms-val">Gen II</div><div class="hms-label">Type Introduced</div></div>
+      <div><div class="hms-val" style="color:var(--accent)">∞</div><div class="hms-label">Cards to Collect</div></div>
+    </div>
+    <div class="hero-type-badge" aria-hidden="true">◆</div>
+  </div>
+</header>
+
+<!-- TYPE INFO STRIP -->
+<div class="type-strip">
+  <div class="type-strip-inner">
+    <div class="type-fact">
+      <div class="type-fact-label">Weaknesses</div>
+      <div class="type-fact-val">
+        <span class="type-chip chip-weak">Bug</span>
+        <span class="type-chip chip-weak">Fairy</span>
+        <span class="type-chip chip-weak">Fighting</span>
+      </div>
+    </div>
+    <div class="type-fact">
+      <div class="type-fact-label">Resistances</div>
+      <div class="type-fact-val">
+        <span class="type-chip chip-resist">Dark</span>
+        <span class="type-chip chip-resist">Ghost</span>
+      </div>
+    </div>
+    <div class="type-fact">
+      <div class="type-fact-label">Immunity</div>
+      <div class="type-fact-val">
+        <span class="type-chip chip-immune">Psychic</span>
+      </div>
+    </div>
+    <div class="type-fact">
+      <div class="type-fact-label">Super Effective Against</div>
+      <div class="type-fact-val">
+        <span class="type-chip chip-resist">Ghost</span>
+        <span class="type-chip chip-resist">Psychic</span>
+      </div>
+    </div>
+    <div class="type-fact">
+      <div class="type-fact-label">Introduced</div>
+      <div class="type-fact-val">Generation II · 1999 · Gold &amp; Silver</div>
+    </div>
+    <div class="type-fact">
+      <div class="type-fact-label">TCG Name</div>
+      <div class="type-fact-val">Darkness Energy · Symbol ◆</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- FEATURED PICKS -->
+  <section style="margin-bottom:60px">
+    <div class="sh">
+      <h2>Fan Favourites</h2>
+      <span class="sh-sub">The most collected Dark-type Pokémon in the TCG</span>
+    </div>
+    <div class="featured-grid" id="featured-grid">
+      <!-- filled by JS -->
+    </div>
+  </section>
+
+  <!-- ALL POKEMON -->
+  <section id="pokemon-section">
+    <div class="sh">
+      <h2>All Dark-Type Pokémon</h2>
+      <span class="sh-sub" id="poke-count-label">62 Pokémon across Generations II–IX</span>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterGen('all',this)">All Gens</button>
+      <button class="filter-btn" onclick="filterGen(2,this)">Gen II</button>
+      <button class="filter-btn" onclick="filterGen(3,this)">Gen III</button>
+      <button class="filter-btn" onclick="filterGen(4,this)">Gen IV</button>
+      <button class="filter-btn" onclick="filterGen(5,this)">Gen V</button>
+      <button class="filter-btn" onclick="filterGen(6,this)">Gen VI</button>
+      <button class="filter-btn" onclick="filterGen(7,this)">Gen VII</button>
+      <button class="filter-btn" onclick="filterGen(8,this)">Gen VIII</button>
+      <button class="filter-btn" onclick="filterGen(9,this)">Gen IX</button>
+      <span class="filter-count" id="filter-count"></span>
+    </div>
+
+    <div id="poke-list"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>
+    Card images via the <a href="https://pokemontcg.io" target="_blank">Pokémon TCG API</a> ·
+    Pokémon sprites via <a href="https://pokeapi.co" target="_blank">PokéAPI</a> ·
+    All Pokémon names and related media are property of Nintendo / The Pokémon Company International.<br>
+    Fan-made collector's reference — not affiliated with Nintendo, The Pokémon Company, or TCGPlayer.
+  </p>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const FEATURED = [
+  { slug:'absol',      label:'Most Iconic',   reason:'27+ prints since 2003. The most complete Dark-type collection.' },
+  { slug:'umbreon',    label:'Fan Favourite',  reason:'Eevee\'s Dark evolution. Hugely popular with collectors.' },
+  { slug:'tyranitar',  label:'Most Powerful',  reason:'The pseudo-legendary monster with countless stunning prints.' },
+  { slug:'darkrai',    label:'Mythical',        reason:'The nightmare Pokémon with some of the most breathtaking art.' },
+  { slug:'zoroark',    label:'Most Unique',     reason:'The Illusion Fox with spectacular full-art and alt-art prints.' },
+  { slug:'hydreigon',  label:'Dragon Dark',     reason:'The fearsome three-headed dragon, a collector favourite.' },
+];
+
+const TYPE_CLASSES = {
+  Dark:'tt-dark', Fire:'tt-fire', Water:'tt-water', Flying:'tt-flying',
+  Ghost:'tt-ghost', Ice:'tt-ice', Rock:'tt-rock', Ground:'tt-ground',
+  Grass:'tt-grass', Poison:'tt-poison', Steel:'tt-steel', Fighting:'tt-fighting',
+  Psychic:'tt-psychic', Dragon:'tt-dragon', Fairy:'tt-fairy', Electric:'tt-electric',
+  Bug:'tt-bug', Normal:'tt-normal',
+};
+
+const GEN_NAMES = { 2:'Generation II — Gold & Silver', 3:'Generation III — Ruby & Sapphire', 4:'Generation IV — Diamond & Pearl', 5:'Generation V — Black & White', 6:'Generation VI — X & Y', 7:'Generation VII — Sun & Moon', 8:'Generation VIII — Sword & Shield', 9:'Generation IX — Scarlet & Violet' };
+
+let activeGen = 'all';
+let searchQuery = '';
+
+function spriteURL(id) {
+  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+}
+
+function typeTag(type) {
+  const cls = TYPE_CLASSES[type] || 'tt-normal';
+  return `<span class="type-tag ${cls}">${type}</span>`;
+}
+
+/* Build featured section */
+function buildFeatured() {
+  const grid = document.getElementById('featured-grid');
+  grid.innerHTML = FEATURED.map((f,i) => {
+    const poke = DARK_TYPE_LIST.find(p => p.slug === f.slug);
+    if (!poke) return '';
+    return `<a class="featured-card${f.slug==='absol'?' gold-border':''}" href="pokemon/${poke.slug}.html" style="animation-delay:${i*60}ms">
+      <div class="featured-img">
+        <img src="${spriteURL(poke.id)}" alt="${poke.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="f-placeholder" style="display:none">◆</div>
+      </div>
+      <div>
+        <div class="featured-label">${f.label}</div>
+        <div class="featured-name">${poke.name}</div>
+        <div class="featured-desc">${f.reason}</div>
+      </div>
+    </a>`;
+  }).join('');
+}
+
+/* Render Pokémon list */
+function renderList() {
+  let list = [...DARK_TYPE_LIST];
+  if (activeGen !== 'all') list = list.filter(p => p.gen === activeGen);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(p => p.name.toLowerCase().includes(q) || (p.type2||'').toLowerCase().includes(q));
+  }
+
+  document.getElementById('filter-count').textContent = list.length + ' Pokémon';
+  document.getElementById('poke-count-label').textContent = DARK_TYPE_LIST.length + ' Pokémon across Generations II–IX';
+
+  const byGen = {};
+  [2,3,4,5,6,7,8,9].forEach(g => byGen[g]=[]);
+  list.forEach(p => { if(byGen[p.gen]) byGen[p.gen].push(p); });
+
+  const showHeaders = activeGen === 'all' && !searchQuery;
+  let html = '';
+
+  if (showHeaders) {
+    [2,3,4,5,6,7,8,9].forEach(g => {
+      if (!byGen[g].length) return;
+      html += `<div class="gen-section"><div class="gen-label">${GEN_NAMES[g]}</div><div class="poke-grid">`;
+      byGen[g].forEach((p,i) => { html += pokeCardHTML(p, i); });
+      html += '</div></div>';
+    });
+  } else {
+    html += '<div class="poke-grid">';
+    list.forEach((p,i) => { html += pokeCardHTML(p, i); });
+    html += '</div>';
+  }
+
+  if (!html || list.length === 0) html = '<div class="status-block">No Pokémon match your search.</div>';
+  document.getElementById('poke-list').innerHTML = html;
+}
+
+function pokeCardHTML(p, i) {
+  const delay = Math.min(i*25,500);
+  return `<a class="poke-card" href="pokemon/${p.slug}.html" style="animation-delay:${delay}ms">
+    <div class="poke-card-img">
+      <img src="${spriteURL(p.id)}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="img-fallback" style="display:none">◆</div>
+      <div class="img-num">#${String(p.id).padStart(4,'0')}</div>
+    </div>
+    <div class="poke-card-body">
+      <div class="poke-card-name">${p.name}</div>
+      <div class="poke-card-types">
+        ${typeTag('Dark')}
+        ${p.type2 ? typeTag(p.type2) : ''}
+      </div>
+      <div class="poke-card-desc">${p.desc}</div>
+    </div>
+    <div class="poke-card-footer">
+      <span class="poke-card-dex">#${String(p.id).padStart(4,'0')}</span>
+      <span class="poke-card-arrow">→</span>
+    </div>
+  </a>`;
+}
+
+function filterGen(gen, btn) {
+  activeGen = gen;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function handleSearch(val) {
+  searchQuery = val.trim();
+  renderList();
+}
+
+/* Populate nav with a few key Pokémon */
+function buildNav() {
+  const navLinks = document.getElementById('nav-links');
+  const favs = ['absol','umbreon','darkrai','tyranitar','zoroark'];
+  favs.forEach(slug => {
+    const p = DARK_TYPE_LIST.find(x => x.slug === slug);
+    if (!p) return;
+    const a = document.createElement('a');
+    a.className = 'nav-link';
+    a.href = `pokemon/${p.slug}.html`;
+    a.textContent = p.name;
+    navLinks.appendChild(a);
+  });
+}
+
+buildNav();
+buildFeatured();
+renderList();
+document.getElementById('stat-pokemon').textContent = DARK_TYPE_LIST.length;
+</script>
+</body>
+</html>
