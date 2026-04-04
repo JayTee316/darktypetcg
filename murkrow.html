@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dark Type TCG — Loading…</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="style.css">
 <style>
   .poke-hero{position:relative;overflow:hidden;padding:72px 40px 56px;border-bottom:1px solid var(--border)}
   .poke-hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 90% at 80% 40%,rgba(120,64,204,0.2) 0%,transparent 65%),radial-gradient(ellipse 35% 50% at 15% 85%,rgba(94,200,188,0.07) 0%,transparent 60%)}
@@ -56,10 +56,10 @@
 
 <nav class="site-nav">
   <div class="site-nav-inner">
-    <a class="nav-logo" href="../index.html"><span class="nav-logo-dot"></span>Dark Type TCG</a>
+    <a class="nav-logo" href="index.html"><span class="nav-logo-dot"></span>Dark Type TCG</a>
     <div class="nav-links" id="nav-links">
-      <a class="nav-link" href="../index.html">Home</a>
-      <a class="nav-link" href="../index.html#pokemon-section">All Pokémon</a>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="index.html#pokemon-section">All Pokémon</a>
     </div>
     <div class="nav-search">
       <input type="text" placeholder="Go to Pokémon…" onkeydown="handleNavSearch(event,this.value)">
@@ -117,7 +117,7 @@
   <p>Card images &amp; data via the <a href="https://pokemontcg.io" target="_blank">Pokémon TCG API</a> · Fan-made collector's reference · All Pokémon IP owned by Nintendo / The Pokémon Company International</p>
 </footer>
 
-<script src="../data.js"></script>
+<script src="data.js"></script>
 <script>
 'use strict';
 
@@ -236,22 +236,63 @@ function buildLinks(c){
 let ALL_CARDS=[],activeEra='all',currentSlug='murkrow',currentPoke=null;
 const cardStore={};
 
-/* ── FETCH */
+/* ── FILE:// DETECTION ── */
+function isFileProtocol(){ return window.location.protocol === 'file:'; }
+
+function showLaunchError(){
+  document.getElementById('card-area').innerHTML=`
+    <div style="background:var(--surface);border:1px solid rgba(232,196,110,0.4);border-radius:14px;padding:36px;max-width:600px;margin:0 auto;">
+      <div style="font-size:28px;margin-bottom:12px;">⚠️</div>
+      <h3 style="font-family:var(--serif);font-size:22px;margin-bottom:10px;color:var(--gold)">Site needs a local server to load cards</h3>
+      <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:20px;">
+        You opened this file directly from your computer (<code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:12px;">file://</code>). 
+        Browsers block external API requests in this mode for security reasons, so card data can't load.
+      </p>
+      <p style="color:var(--text);font-size:14px;font-weight:600;margin-bottom:12px;">Fix it in 10 seconds:</p>
+      <div style="background:var(--surface2);border-radius:8px;padding:16px;margin-bottom:16px;">
+        <p style="font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Windows</p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:4px;">Double-click <strong style="color:var(--text)">START-WINDOWS.bat</strong> in the darksite folder.</p>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:16px;margin-bottom:16px;">
+        <p style="font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;">Mac / Linux</p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:4px;">Double-click <strong style="color:var(--text)">START-MAC-LINUX.sh</strong>, or run in Terminal:</p>
+        <code style="display:block;background:var(--bg);padding:10px 14px;border-radius:6px;font-size:13px;color:var(--green);margin-top:6px;">python3 -m http.server 8080</code>
+        <p style="font-size:12px;color:var(--muted);margin-top:6px;">Then open <strong style="color:var(--text)">http://localhost:8080</strong> in your browser.</p>
+      </div>
+      <p style="font-size:12px;color:var(--muted2);">Don't have Python? Install it free from <a href="https://www.python.org/downloads/" target="_blank" style="color:var(--accent)">python.org/downloads</a></p>
+    </div>`;
+  document.getElementById('count-chip').textContent = '— cards';
+}
+
+/* ── FETCH ── */
 async function fetchAllCards(name){
-  document.getElementById('card-area').innerHTML=`<div class="status-block"><div class="spinner"></div><br>Fetching all <strong>${name}</strong> cards from the Pokémon TCG API…</div>`;
+  if(isFileProtocol()){ showLaunchError(); buildBuySection(); return; }
+  document.getElementById('card-area').innerHTML=`<div class="status-block"><div class="spinner"></div><br>Fetching all <strong>${name}</strong> cards…</div>`;
   let cards=[];
   try{
     const enc=encodeURIComponent(`name:"${name}"`);
-    const r1=await fetch(`https://api.pokemontcg.io/v2/cards?q=${enc}&pageSize=250&page=1`);
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    const r1=await fetch(`https://api.pokemontcg.io/v2/cards?q=${enc}&pageSize=250&page=1`,{signal:controller.signal});
+    clearTimeout(timeout);
     if(!r1.ok)throw new Error(r1.status);
     const j1=await r1.json();
     cards=j1.data||[];
     const total=j1.totalCount||cards.length;
     if(total>250){
       const pages=Math.ceil(total/250);
-      for(let p=2;p<=pages;p++){const rp=await fetch(`https://api.pokemontcg.io/v2/cards?q=${enc}&pageSize=250&page=${p}`);const jp=await rp.json();cards=cards.concat(jp.data||[]);}
+      for(let p=2;p<=pages;p++){
+        const rp=await fetch(`https://api.pokemontcg.io/v2/cards?q=${enc}&pageSize=250&page=${p}`);
+        const jp=await rp.json();cards=cards.concat(jp.data||[]);
+      }
     }
-  }catch(e){console.warn('API error:',e);}
+  }catch(e){
+    console.warn('API error:',e);
+    if(cards.length===0){
+      document.getElementById('card-area').innerHTML=`<div class="status-block" style="padding:40px;color:var(--muted)">Could not reach the Pokémon TCG API. Check your internet connection and reload.</div>`;
+      buildBuySection(); return;
+    }
+  }
   const extras=EXTRA_CARDS[currentSlug]||[];
   extras.forEach(ec=>{if(!cards.some(c=>c.number===ec.number&&c.set?.name===ec.set?.name))cards.push(ec);});
   ALL_CARDS=cards;
@@ -411,7 +452,7 @@ function handleNavSearch(e,val){if(e.key!=='Enter')return;const q=val.trim().toL
 /* ── BOOT — currentSlug injected per-file */
 (async function init(){
   currentPoke=DARK_TYPE_LIST.find(p=>p.slug===currentSlug);
-  if(!currentPoke){document.title='Dark Type TCG — Not Found';document.getElementById('poke-hero').innerHTML='<div class="poke-hero-inner" style="padding:60px"><p style="color:var(--muted)">Pokémon not found. <a href="../index.html" style="color:var(--accent)">Return home →</a></p></div>';document.getElementById('count-chip').textContent='';return;}
+  if(!currentPoke){document.title='Dark Type TCG — Not Found';document.getElementById('poke-hero').innerHTML='<div class="poke-hero-inner" style="padding:60px"><p style="color:var(--muted)">Pokémon not found. <a href="index.html" style="color:var(--accent)">Return home →</a></p></div>';document.getElementById('count-chip').textContent='';return;}
   document.title=`${currentPoke.name} — Dark Type TCG`;
   buildHero(currentPoke);
   buildNav(currentSlug);

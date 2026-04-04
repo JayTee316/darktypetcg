@@ -213,6 +213,18 @@
   </div>
 </nav>
 
+<!-- FILE:// WARNING BANNER -->
+<div id="file-warning" style="display:none;background:rgba(230,196,110,0.12);border-bottom:1px solid rgba(230,196,110,0.3);padding:12px 40px;">
+  <div style="max-width:1300px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <span style="font-size:16px">⚠️</span>
+    <p style="font-size:13px;color:var(--gold);flex:1;line-height:1.5;">
+      <strong>You opened this directly as a file.</strong> Card images on Pokémon pages won't load this way.
+      <strong>To fix:</strong> double-click <strong>START-WINDOWS.bat</strong> (Windows) or <strong>START-MAC-LINUX.sh</strong> (Mac/Linux) in the darksite folder, then open <strong>http://localhost:8080</strong>.
+    </p>
+    <button onclick="document.getElementById('file-warning').style.display='none'" style="background:none;border:1px solid rgba(230,196,110,0.4);color:var(--gold);padding:4px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-family:var(--sans)">Dismiss</button>
+  </div>
+</div>
+
 <!-- HERO -->
 <header class="home-hero">
   <div class="hero-grid-bg"></div>
@@ -225,7 +237,7 @@
     <p class="hero-sub">Every English-language card for every Darkness-type Pokémon. Live images, current market prices, PSA population links, and direct buy links — all in one place.</p>
     <div class="hero-cta-row">
       <a class="hero-btn-primary" href="#pokemon-section">Browse Pokémon →</a>
-      <a class="hero-btn-secondary" href="pokemon/absol.html">Start with Absol</a>
+      <a class="hero-btn-secondary" href="absol.html">Start with Absol</a>
     </div>
     <div class="hero-mega-stats">
       <div><div class="hms-val" id="stat-pokemon">62</div><div class="hms-label">Dark Pokémon</div></div>
@@ -366,7 +378,7 @@ function buildFeatured() {
   grid.innerHTML = FEATURED.map((f,i) => {
     const poke = DARK_TYPE_LIST.find(p => p.slug === f.slug);
     if (!poke) return '';
-    return `<a class="featured-card${f.slug==='absol'?' gold-border':''}" href="pokemon/${poke.slug}.html" style="animation-delay:${i*60}ms">
+    return `<a class="featured-card${f.slug==='absol'?' gold-border':''}" href="${poke.slug}.html" style="animation-delay:${i*60}ms">
       <div class="featured-img">
         <img src="${spriteURL(poke.id)}" alt="${poke.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="f-placeholder" style="display:none">◆</div>
@@ -418,7 +430,7 @@ function renderList() {
 
 function pokeCardHTML(p, i) {
   const delay = Math.min(i*25,500);
-  return `<a class="poke-card" href="pokemon/${p.slug}.html" style="animation-delay:${delay}ms">
+  return `<a class="poke-card" href="${p.slug}.html" style="animation-delay:${delay}ms">
     <div class="poke-card-img">
       <img src="${spriteURL(p.id)}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
       <div class="img-fallback" style="display:none">◆</div>
@@ -460,7 +472,7 @@ function buildNav() {
     if (!p) return;
     const a = document.createElement('a');
     a.className = 'nav-link';
-    a.href = `pokemon/${p.slug}.html`;
+    a.href = `${p.slug}.html`;
     a.textContent = p.name;
     navLinks.appendChild(a);
   });
@@ -470,6 +482,8 @@ buildNav();
 buildFeatured();
 renderList();
 document.getElementById('stat-pokemon').textContent = DARK_TYPE_LIST.length;
+// Show warning if opened as file://
+if(window.location.protocol === 'file:') document.getElementById('file-warning').style.display = 'block';
 </script>
 </body>
 </html>
